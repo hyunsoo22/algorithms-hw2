@@ -9,9 +9,11 @@ from src.hash_table import HashTable
 class Shortener:
     """Shorten valid HTTP(S) URLs and expand generated codes."""
 
-    def __init__(self) -> None:
-        self._url_to_code: HashTable[str] = HashTable()
-        self._code_to_url: HashTable[str] = HashTable()
+    def __init__(
+        self, table_type: type[HashTable[str]] = HashTable
+    ) -> None:
+        self._url_to_code: HashTable[str] = table_type()
+        self._code_to_url: HashTable[str] = table_type()
         self._next_id = 0
 
     def shorten(self, url: str) -> str:

@@ -22,6 +22,7 @@ serve:
 
 experiment:
 	@python3 -m experiments.probe_experiment
+	@python3 -m experiments.compare_hash_tables
 
 clean:
 	rm -rf src/__pycache__ tests/__pycache__ experiments/__pycache__

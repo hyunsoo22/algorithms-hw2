@@ -6,6 +6,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qsl, unquote, urlsplit
 
 from src.base62 import decode
+from src.hash_table import HashTable
+from src.linear_probing_hash_table import LinearProbingHashTable
 from src.shortener import Shortener
 
 _MAX_FORM_BYTES = 16_384
@@ -13,9 +15,17 @@ _MAX_FORM_BYTES = 16_384
 
 class ShortenerHTTPServer(HTTPServer):
     def __init__(
-        self, server_address: tuple[str, int], shortener: Shortener
+        self,
+        server_address: tuple[str, int],
+        shortener: Shortener | None = None,
+        linear_shortener: Shortener | None = None,
     ) -> None:
-        self.shortener = shortener
+        self.shortener = shortener if shortener is not None else Shortener()
+        self.linear_shortener = (
+            linear_shortener
+            if linear_shortener is not None
+            else Shortener(LinearProbingHashTable)
+        )
         super().__init__(server_address, ShortenerRequestHandler)
 
 
@@ -23,21 +33,47 @@ class ShortenerRequestHandler(BaseHTTPRequestHandler):
     server: ShortenerHTTPServer
 
     def do_GET(self) -> None:
-        path = urlsplit(self.path).path
+        request = urlsplit(self.path)
+        path = request.path
         if path == "/":
             self._send_page(200, "URL 단축기", self._home_content())
             return
         if path == "/table":
-            self._send_page(200, "해시 테이블", self._table_content())
+            method = next(
+                (
+                    value
+                    for name, value in parse_qsl(
+                        request.query, keep_blank_values=True
+                    )
+                    if name == "method"
+                ),
+                "chaining",
+            )
+            if method not in ("chaining", "linear"):
+                self._send_not_found()
+                return
+            self._send_page(
+                200,
+                "해시 테이블",
+                self._table_content(self._shortener_for(method)),
+            )
             return
-        if not path.startswith("/") or path.count("/") != 1:
+
+        segments = path.split("/")
+        if len(segments) == 3 and segments[1] in ("chaining", "linear"):
+            method = segments[1]
+            raw_code = segments[2]
+        elif len(segments) == 2 and segments[1]:
+            method = "chaining"
+            raw_code = segments[1]
+        else:
             self._send_not_found()
             return
 
-        code = unquote(path[1:])
+        code = unquote(raw_code)
         try:
             decode(code)
-            url = self.server.shortener.expand(code)
+            url = self._shortener_for(method).expand(code)
         except (KeyError, ValueError):
             self._send_not_found()
             return
@@ -82,43 +118,72 @@ class ShortenerRequestHandler(BaseHTTPRequestHandler):
             self._send_bad_request("URL 입력이 필요합니다.")
             return
 
+        method = next(
+            (value for name, value in fields if name == "method"),
+            "chaining",
+        )
+        if method not in ("chaining", "linear"):
+            self._send_bad_request("해시 테이블 방식을 선택해 주세요.")
+            return
+
         try:
-            code = self.server.shortener.shorten(url)
+            code = self._shortener_for(method).shorten(url)
         except ValueError as error:
             self._send_bad_request(str(error))
             return
 
         escaped_code = html.escape(code, quote=True)
+        short_link = f"/{method}/{escaped_code}"
         content = (
             '<p>단축 링크: '
-            f'<a href="/{escaped_code}">/{escaped_code}</a></p>'
+            f'<a href="{short_link}">{short_link}</a></p>'
             '<p><a href="/">다른 URL 줄이기</a></p>'
         )
         self._send_page(200, "단축 완료", content)
+
+    def _shortener_for(self, method: str) -> Shortener:
+        if method == "linear":
+            return self.server.linear_shortener
+        return self.server.shortener
 
     def _home_content(self) -> str:
         return (
             '<form method="post" action="/shorten">'
             '<label for="url">URL</label>'
             '<input id="url" name="url" type="url" required>'
+            '<label for="method">충돌 처리 방식</label>'
+            '<select id="method" name="method">'
+            '<option value="chaining">개별 체이닝</option>'
+            '<option value="linear">선형 탐지</option>'
+            "</select>"
             '<button type="submit">줄이기</button>'
             "</form>"
-            '<p><a href="/table">해시 테이블 보기</a></p>'
+            '<p><a href="/table?method=chaining">'
+            "개별 체이닝 테이블 보기</a></p>"
+            '<p><a href="/table?method=linear">선형 탐지 테이블 보기</a></p>'
         )
 
-    def _table_content(self) -> str:
-        table = self.server.shortener._url_to_code
+    def _table_content(self, shortener: Shortener) -> str:
+        table = shortener._url_to_code
+        is_linear = isinstance(table, LinearProbingHashTable)
         rows = []
         for bucket_index, bucket in enumerate(table._buckets):
             chain = []
             node = bucket
             while node is not None:
-                if chain:
+                if chain and not is_linear:
                     chain.append(
                         '<span class="chain-arrow" aria-label="다음 노드">'
                         " → </span>"
                     )
-                chain.append(self._render_node(node.key, node.value, table.capacity))
+                chain.append(
+                    self._render_node(
+                        node.key,
+                        node.value,
+                        table,
+                        bucket_index,
+                    )
+                )
                 node = node.next
 
             contents = "".join(chain) if chain else "비어 있음"
@@ -130,21 +195,38 @@ class ShortenerRequestHandler(BaseHTTPRequestHandler):
 
         return (
             '<p><a href="/">URL 단축기로 돌아가기</a></p>'
-            '<table><thead><tr><th>칸 번호</th><th>연결 체인</th></tr></thead>'
+            f"<p>방식: {'선형 탐지' if is_linear else '개별 체이닝'}</p>"
+            '<table><thead><tr><th>칸 번호</th><th>저장 노드</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table>'
         )
 
     @staticmethod
-    def _render_node(url: str, code: str, capacity: int) -> str:
+    def _render_node(
+        url: str,
+        code: str,
+        table: HashTable[str],
+        bucket_index: int,
+    ) -> str:
         escaped_url = html.escape(url, quote=True)
         escaped_code = html.escape(code, quote=True)
-        trace = ShortenerRequestHandler._hash_trace(url, capacity)
+        trace = ShortenerRequestHandler._hash_trace(url, table.capacity)
+        link_prefix = "/chaining"
+        if isinstance(table, LinearProbingHashTable):
+            indices = table.probe_path(url)
+            link_prefix = "/linear"
+            trace += (
+                f"<p>시작 칸: {table._index(url)}</p>"
+                f"<p>확인한 칸 순서: "
+                f"{html.escape(' → '.join(str(index) for index in indices))}</p>"
+                f"<p>최종 저장 칸: {bucket_index}</p>"
+            )
+        short_link = f"{link_prefix}/{escaped_code}"
         return (
             '<article class="chain-node">'
             f"<p>원본 URL: <code>{escaped_url}</code></p>"
             f"<p>단축 코드: <code>{escaped_code}</code></p>"
-            f'<p>짧은 링크: <a href="/{escaped_code}">'
-            f"/{escaped_code}</a></p>"
+            f'<p>짧은 링크: <a href="{short_link}">'
+            f"{short_link}</a></p>"
             "<details><summary>글자별 호너 해시 계산</summary>"
             f"{trace}</details></article>"
         )
@@ -196,10 +278,12 @@ def create_server(
     host: str = "0.0.0.0",
     port: int = 8000,
     shortener: Shortener | None = None,
+    linear_shortener: Shortener | None = None,
 ) -> ShortenerHTTPServer:
     """Create a server, binding publicly by default for forwarded ports."""
-    app = shortener if shortener is not None else Shortener()
-    return ShortenerHTTPServer((host, port), app)
+    return ShortenerHTTPServer(
+        (host, port), shortener=shortener, linear_shortener=linear_shortener
+    )
 
 
 def main() -> None:
