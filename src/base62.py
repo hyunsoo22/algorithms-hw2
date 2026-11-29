@@ -2,7 +2,6 @@
 
 _ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 _BASE = len(_ALPHABET)
-_VALUES = {character: value for value, character in enumerate(_ALPHABET)}
 
 
 def encode(n: int) -> str:
@@ -30,9 +29,8 @@ def decode(s: str) -> int:
 
     value = 0
     for character in s:
-        try:
-            digit = _VALUES[character]
-        except KeyError:
+        digit = _ALPHABET.find(character)
+        if digit < 0:
             raise ValueError(f"invalid base-62 character: {character!r}") from None
         value = value * _BASE + digit
     return value
