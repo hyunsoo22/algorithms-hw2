@@ -30,6 +30,19 @@ class HashTableTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             table.get("missing")
 
+    def test_resize_can_be_disabled_without_changing_probe_counts(self):
+        table = HashTable(capacity=8, max_load=None)
+        first_key = "url-0"
+        second_key = "url-8"
+        table.put(first_key, "first value")
+        table.put(second_key, "second value")
+
+        self.assertEqual(table.capacity, 8)
+        self.assertEqual(table.get(first_key), "first value")
+        self.assertEqual(table.probe_count(second_key), 1)
+        self.assertEqual(table.probe_count(first_key), 2)
+        self.assertEqual(table.probe_count("missing"), 0)
+
     def test_resize_after_load_factor_exceeds_three_quarters(self):
         table = HashTable()
         self.assertEqual(table.capacity, 8)
