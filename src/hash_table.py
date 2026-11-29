@@ -17,9 +17,19 @@ class _Node(Generic[_Value]):
 class HashTable(Generic[_Value]):
     """A resizable hash table with separate chaining."""
 
-    def __init__(self) -> None:
-        self._buckets: list[_Node[_Value] | None] = [None] * 8
+    def __init__(
+        self, capacity: int = 8, max_load: float | None = 0.75
+    ) -> None:
+        if not isinstance(capacity, int) or isinstance(capacity, bool):
+            raise TypeError("capacity must be an integer")
+        if capacity < 1:
+            raise ValueError("capacity must be positive")
+        if max_load is not None and max_load <= 0:
+            raise ValueError("max_load must be positive or None")
+
+        self._buckets: list[_Node[_Value] | None] = [None] * capacity
         self._size = 0
+        self._max_load = max_load
 
     @property
     def capacity(self) -> int:
@@ -47,17 +57,33 @@ class HashTable(Generic[_Value]):
 
         self._buckets[index] = _Node(key, value, self._buckets[index])
         self._size += 1
-        if self._size / self.capacity > 0.75:
+        if (
+            self._max_load is not None
+            and self._size / self.capacity > self._max_load
+        ):
             self._resize()
 
     def get(self, key: str) -> _Value:
         """Return the value for key, or raise KeyError when it is absent."""
-        node = self._buckets[self._index(key)]
-        while node is not None:
-            if node.key == key:
-                return node.value
-            node = node.next
+        node, _ = self._find(key)
+        if node is not None:
+            return node.value
         raise KeyError(key)
+
+    def probe_count(self, key: str) -> int:
+        """Return the number of nodes compared while searching for key."""
+        _, comparisons = self._find(key)
+        return comparisons
+
+    def _find(self, key: str) -> tuple[_Node[_Value] | None, int]:
+        node = self._buckets[self._index(key)]
+        comparisons = 0
+        while node is not None:
+            comparisons += 1
+            if node.key == key:
+                return node, comparisons
+            node = node.next
+        return None, comparisons
 
     def _resize(self) -> None:
         new_capacity = self.capacity * 2
