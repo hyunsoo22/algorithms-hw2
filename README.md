@@ -20,7 +20,7 @@
 | 파일 | 하는 일 |
 | --- | --- |
 | `SPEC.md` | 명세 틀. 에이전트가 초안을 쓰고 **본인이 고칩니다** |
-| `src/` · `tests/` · `experiments/` | 비어 있습니다. 수업에서 채웁니다 |
+| `src/` · `tests/` · `experiments/` | 단축기, 체이닝·선형 탐지 구현과 검증 |
 | `tools/catchup.sh` | 수업 중 놓친 단계를 따라잡는 스크립트 |
 | `Makefile` | `make test` · `make serve` · `make experiment` |
 
@@ -35,8 +35,12 @@
 | --- | --- |
 | 테스트 | `make test` |
 | 웹 서버 (포트 8000) | `make serve` |
-| 충돌 실험 | `make experiment` |
+| 충돌 실험과 방식 비교 | `make experiment` |
 | 놓친 단계 따라잡기 | `sh tools/catchup.sh <단계 번호>` |
+
+`make experiment`은 기존 체이닝 결과(`experiments/results.csv`와
+`experiments/results.svg`)를 유지하면서, 체이닝과 선형 탐지의 비교 결과를
+`experiments/comparison.csv`와 `experiments/comparison.svg`에 생성합니다.
 
 외부 라이브러리는 쓰지 않습니다. Python 표준 모듈만으로 충분합니다.
 

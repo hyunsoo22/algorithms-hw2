@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="490" viewBox="0 0 920 490">
+<title>Separate-chaining lookup probe experiment</title>
+<style>text{font-family:Arial,sans-serif;fill:#1f2937}.chart-title{font-size:17px;font-weight:bold;text-anchor:middle}.tick{font-size:12px}.axis-label{font-size:13px}.axis{stroke:#374151;stroke-width:1}.grid{stroke:#d1d5db;stroke-width:1}</style>
+<text x="460" y="27" text-anchor="middle" font-size="20" font-weight="bold">Hash-table lookup probes (4093 buckets)</text>
+<text x="245" y="55" class="chart-title">Successful searches</text>
+<line x1="83" y1="82" x2="83" y2="372" class="axis"/>
+<line x1="83" y1="372" x2="413" y2="372" class="axis"/>
+<line x1="79" y1="372.0" x2="413" y2="372.0" class="grid"/>
+<text x="71" y="376.0" class="tick" text-anchor="end">0</text>
+<line x1="79" y1="314.0" x2="413" y2="314.0" class="grid"/>
+<text x="71" y="318.0" class="tick" text-anchor="end">1</text>
+<line x1="79" y1="256.0" x2="413" y2="256.0" class="grid"/>
+<text x="71" y="260.0" class="tick" text-anchor="end">2</text>
+<line x1="79" y1="198.0" x2="413" y2="198.0" class="grid"/>
+<text x="71" y="202.0" class="tick" text-anchor="end">3</text>
+<line x1="79" y1="140.0" x2="413" y2="140.0" class="grid"/>
+<text x="71" y="144.0" class="tick" text-anchor="end">4</text>
+<line x1="79" y1="82.0" x2="413" y2="82.0" class="grid"/>
+<text x="71" y="86.0" class="tick" text-anchor="end">5</text>
+<line x1="83.0" y1="372" x2="83.0" y2="376" class="axis"/>
+<text x="83.0" y="392" class="tick" text-anchor="middle">0</text>
+<line x1="156.3" y1="372" x2="156.3" y2="376" class="axis"/>
+<text x="156.3" y="392" class="tick" text-anchor="middle">1</text>
+<line x1="229.7" y1="372" x2="229.7" y2="376" class="axis"/>
+<text x="229.7" y="392" class="tick" text-anchor="middle">2</text>
+<line x1="303.0" y1="372" x2="303.0" y2="376" class="axis"/>
+<text x="303.0" y="392" class="tick" text-anchor="middle">3</text>
+<line x1="376.3" y1="372" x2="376.3" y2="376" class="axis"/>
+<text x="376.3" y="392" class="tick" text-anchor="middle">4</text>
+<polyline points="101.3,306.8 119.7,299.5 156.3,285.0 229.7,256.0 376.3,198.0" fill="none" stroke="#d97706" stroke-width="2.5"/>
+<circle cx="101.3" cy="306.8" r="4" fill="#d97706"/>
+<circle cx="119.7" cy="299.5" r="4" fill="#d97706"/>
+<circle cx="156.3" cy="285.0" r="4" fill="#d97706"/>
+<circle cx="229.7" cy="256.0" r="4" fill="#d97706"/>
+<circle cx="376.3" cy="198.0" r="4" fill="#d97706"/>
+<polyline points="101.3,306.2 119.7,299.3 156.3,285.0 229.7,254.6 376.3,198.3" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<circle cx="101.3" cy="306.2" r="4" fill="#2563eb"/>
+<circle cx="119.7" cy="299.3" r="4" fill="#2563eb"/>
+<circle cx="156.3" cy="285.0" r="4" fill="#2563eb"/>
+<circle cx="229.7" cy="254.6" r="4" fill="#2563eb"/>
+<circle cx="376.3" cy="198.3" r="4" fill="#2563eb"/>
+<text x="248.0" y="415" class="axis-label" text-anchor="middle">Load factor (alpha)</text>
+<text x="47" y="227.0" class="axis-label" text-anchor="middle" transform="rotate(-90 47 227.0)">Average node comparisons</text>
+<text x="695" y="55" class="chart-title">Unsuccessful searches</text>
+<line x1="533" y1="82" x2="533" y2="372" class="axis"/>
+<line x1="533" y1="372" x2="863" y2="372" class="axis"/>
+<line x1="529" y1="372.0" x2="863" y2="372.0" class="grid"/>
+<text x="521" y="376.0" class="tick" text-anchor="end">0</text>
+<line x1="529" y1="314.0" x2="863" y2="314.0" class="grid"/>
+<text x="521" y="318.0" class="tick" text-anchor="end">1</text>
+<line x1="529" y1="256.0" x2="863" y2="256.0" class="grid"/>
+<text x="521" y="260.0" class="tick" text-anchor="end">2</text>
+<line x1="529" y1="198.0" x2="863" y2="198.0" class="grid"/>
+<text x="521" y="202.0" class="tick" text-anchor="end">3</text>
+<line x1="529" y1="140.0" x2="863" y2="140.0" class="grid"/>
+<text x="521" y="144.0" class="tick" text-anchor="end">4</text>
+<line x1="529" y1="82.0" x2="863" y2="82.0" class="grid"/>
+<text x="521" y="86.0" class="tick" text-anchor="end">5</text>
+<line x1="533.0" y1="372" x2="533.0" y2="376" class="axis"/>
+<text x="533.0" y="392" class="tick" text-anchor="middle">0</text>
+<line x1="606.3" y1="372" x2="606.3" y2="376" class="axis"/>
+<text x="606.3" y="392" class="tick" text-anchor="middle">1</text>
+<line x1="679.7" y1="372" x2="679.7" y2="376" class="axis"/>
+<text x="679.7" y="392" class="tick" text-anchor="middle">2</text>
+<line x1="753.0" y1="372" x2="753.0" y2="376" class="axis"/>
+<text x="753.0" y="392" class="tick" text-anchor="middle">3</text>
+<line x1="826.3" y1="372" x2="826.3" y2="376" class="axis"/>
+<text x="826.3" y="392" class="tick" text-anchor="middle">4</text>
+<polyline points="551.3,357.5 569.7,343.0 606.3,314.0 679.7,256.0 826.3,140.0" fill="none" stroke="#d97706" stroke-width="2.5"/>
+<circle cx="551.3" cy="357.5" r="4" fill="#d97706"/>
+<circle cx="569.7" cy="343.0" r="4" fill="#d97706"/>
+<circle cx="606.3" cy="314.0" r="4" fill="#d97706"/>
+<circle cx="679.7" cy="256.0" r="4" fill="#d97706"/>
+<circle cx="826.3" cy="140.0" r="4" fill="#d97706"/>
+<polyline points="551.3,357.1 569.7,342.0 606.3,315.1 679.7,256.1 826.3,138.9" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<circle cx="551.3" cy="357.1" r="4" fill="#2563eb"/>
+<circle cx="569.7" cy="342.0" r="4" fill="#2563eb"/>
+<circle cx="606.3" cy="315.1" r="4" fill="#2563eb"/>
+<circle cx="679.7" cy="256.1" r="4" fill="#2563eb"/>
+<circle cx="826.3" cy="138.9" r="4" fill="#2563eb"/>
+<text x="698.0" y="415" class="axis-label" text-anchor="middle">Load factor (alpha)</text>
+<text x="497" y="227.0" class="axis-label" text-anchor="middle" transform="rotate(-90 497 227.0)">Average node comparisons</text>
+<line x1="337" y1="455" x2="367" y2="455" stroke="#2563eb" stroke-width="2.5"/>
+<text x="373" y="459" font-size="12">Measured</text>
+<line x1="485" y1="455" x2="515" y2="455" stroke="#d97706" stroke-width="2.5"/>
+<text x="521" y="459" font-size="12">Theory</text>
+</svg>
